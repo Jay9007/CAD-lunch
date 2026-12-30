@@ -250,6 +250,49 @@
   <main class="flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
     <!-- ==================== PAGE 1: 今天訂餐 ==================== -->
     <section id="view-today" class="space-y-4 animate-rise">
+      <!-- Weekly Indoor Cleaning Rotation Card (Compact & Expandable) -->
+      <div class="cad-panel rounded-2xl px-4 py-3 space-y-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200/90 text-sky-700 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <span id="cleaning-title" class="text-xs sm:text-sm font-extrabold text-slate-900">本週內掃</span>
+            <span id="cleaning-range-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono-num font-bold"></span>
+            <span id="cleaning-set-badge" class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-[11px] font-mono-num font-bold"></span>
+            <div id="cleaning-active-seats" class="flex items-center gap-1 flex-wrap"></div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-toggle-cleaning"
+            class="btn-cad inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-300/70 text-slate-700 text-xs font-semibold shrink-0"
+          >
+            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span id="label-toggle-cleaning">輪值表</span>
+          </button>
+        </div>
+
+        <!-- Expandable Rotation Schedule -->
+        <div id="cleaning-collapse" class="fluid-collapse">
+          <div>
+            <div class="pt-3 mt-3 border-t border-slate-200/80 space-y-3">
+              <!-- 3 Fixed Sets -->
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">每週內掃編制（3 組循環，01/04 起從頭輪替）</p>
+                <div id="cleaning-sets-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+              </div>
+
+              <!-- Upcoming 4-Week Schedule -->
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">近期每週排程</p>
+                <div id="cleaning-upcoming-list" class="space-y-1.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Shop & Menu Card -->
       <div class="cad-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -417,10 +460,79 @@
       const GAS_URL = 'https://script.google.com/macros/s/AKfycbwRzSttO3jgeXyGEv6WAGbNwNtmdj1tHwnMxrYBUku0hI8JJpgvnJvyLEUEpE36NDQ/exec';
       const STORAGE_KEY = 'drafting_cad_lunch_v3';
 
+      // ---------- Weekly Indoor Cleaning Rotation Config ----------
+      const CLEANING_START_DATE = '2027-01-04'; // 2027/01/04 (週一) 起從頭開始每週輪替
+      const CLEANING_SETS = [
+        { id: 1, label: 'SET 1', seats: ['1', '13', '3', '4'] },
+        { id: 2, label: 'SET 2', seats: ['5', '6', '7', '8'] },
+        { id: 3, label: 'SET 3', seats: ['9', '10', '11', '12'] }
+      ];
+
       // ---------- Date & Key Normalization (Prevents Google Sheets Timezone Date-Shift!) ----------
       function getTodayStr() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseYMDToUTC(dateStr) {
+        const p = String(dateStr || '').split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return NaN;
+        return Date.UTC(p[0], p[1] - 1, p[2]);
+      }
+
+      function formatUTCShortMD(utcMs) {
+        const d = new Date(utcMs);
+        return `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
+      }
+
+      function getCleaningInfo(dateStr) {
+        const DAY_MS = 86400000;
+        const startUTC = parseYMDToUTC(CLEANING_START_DATE);
+        const targetUTC = parseYMDToUTC(dateStr);
+        const diffDays = Math.floor((targetUTC - startUTC) / DAY_MS);
+
+        if (isNaN(diffDays) || diffDays < 0) {
+          const upcoming = Array.from({ length: 4 }, (_, i) => {
+            const mon = startUTC + i * 7 * DAY_MS;
+            const fri = mon + 4 * DAY_MS;
+            return {
+              range: `${formatUTCShortMD(mon)}–${formatUTCShortMD(fri)}`,
+              set: CLEANING_SETS[i % CLEANING_SETS.length],
+              isCurrent: false,
+              isFirst: i === 0
+            };
+          });
+          return {
+            started: false,
+            activeSet: CLEANING_SETS[0],
+            rangeText: '01/04 起開始',
+            upcoming
+          };
+        }
+
+        const weekIndex = Math.floor(diffDays / 7);
+        const setIdx = weekIndex % CLEANING_SETS.length;
+        const monUTC = startUTC + weekIndex * 7 * DAY_MS;
+        const friUTC = monUTC + 4 * DAY_MS;
+        const upcoming = Array.from({ length: 4 }, (_, i) => {
+          const w = weekIndex + i;
+          const m = startUTC + w * 7 * DAY_MS;
+          const f = m + 4 * DAY_MS;
+          return {
+            range: `${formatUTCShortMD(m)}–${formatUTCShortMD(f)}`,
+            set: CLEANING_SETS[w % CLEANING_SETS.length],
+            isCurrent: i === 0,
+            isFirst: false
+          };
+        });
+
+        return {
+          started: true,
+          weekIndex,
+          activeSet: CLEANING_SETS[setIdx],
+          rangeText: `${formatUTCShortMD(monUTC)}–${formatUTCShortMD(friUTC)}`,
+          upcoming
+        };
       }
 
       // Wrap dateKey as [YYYY-MM-DD] when sending to Google Sheets so Sheets stores plain text and NEVER shifts timezone
@@ -540,6 +652,7 @@
       let activeTab = 'today'; // 'today' | 'history'
       let listMode = 'seats';  // Default to 'seats' so submitted items & prices appear immediately and clearly!
       let editorOpen = false;
+      let cleaningOpen = false;
       let isSyncing = false;
       let lastRenderedTotal = 0;
 
@@ -667,7 +780,85 @@
         document.getElementById('view-history').classList.toggle('hidden', activeTab !== 'history');
       }
 
+      function renderCleaningCard() {
+        const info = getCleaningInfo(currentDate);
+        const isToday = currentDate === getTodayStr();
+
+        document.getElementById('cleaning-title').textContent = !info.started
+          ? '內掃輪替預告'
+          : (isToday ? '本週內掃' : '當週內掃');
+        document.getElementById('cleaning-range-badge').textContent = info.rangeText;
+        document.getElementById('cleaning-set-badge').textContent = info.activeSet.label;
+
+        document.getElementById('cleaning-active-seats').innerHTML = info.activeSet.seats
+          .map(
+            (s) =>
+              `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono-num font-bold text-xs">#${esc(s)}</span>`
+          )
+          .join('');
+
+        document.getElementById('cleaning-collapse').classList.toggle('open', cleaningOpen);
+        document.getElementById('label-toggle-cleaning').textContent = cleaningOpen ? '收起' : '輪值表';
+
+        // 3 Fixed Sets Grid
+        document.getElementById('cleaning-sets-grid').innerHTML = CLEANING_SETS.map((set) => {
+          const isActive = set.id === info.activeSet.id;
+          const cardCls = isActive
+            ? 'bg-sky-50/80 border-sky-400/90 shadow-xs'
+            : 'bg-slate-50/70 border-slate-200/80';
+          const tagHtml = isActive
+            ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">${info.started ? '當週值日' : '首週輪值'}</span>`
+            : '';
+          return `
+            <div class="rounded-xl border p-2.5 space-y-1.5 ${cardCls}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono-num font-extrabold text-xs ${isActive ? 'text-sky-800' : 'text-slate-700'}">${esc(set.label)}</span>
+                ${tagHtml}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                ${set.seats
+                  .map(
+                    (s) =>
+                      `<span class="px-2 py-0.5 rounded-md font-mono-num font-bold text-xs ${
+                        isActive ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200 text-slate-700'
+                      }">#${esc(s)}</span>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Upcoming 4 Weeks List
+        document.getElementById('cleaning-upcoming-list').innerHTML = info.upcoming
+          .map((item) => {
+            const rowCls = item.isCurrent
+              ? 'bg-sky-50/70 border-sky-300/90'
+              : 'bg-white/80 border-slate-200/80';
+            const statusPill = item.isCurrent
+              ? '<span class="px-1.5 py-0.5 rounded bg-[#d9232e] text-white text-[10px] font-bold">本週</span>'
+              : item.isFirst
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">首週</span>'
+              : '';
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${rowCls}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono-num font-bold text-slate-700 shrink-0">${esc(item.range)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-num font-bold text-[11px] text-slate-700 shrink-0">${esc(item.set.label)}</span>
+                  ${statusPill}
+                </div>
+                <div class="font-mono-num font-bold text-slate-800 shrink-0">
+                  ${item.set.seats.map((s) => `#${esc(s)}`).join(' ')}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
       function renderTodayView() {
+        renderCleaningCard();
+
         const day = getDay();
         const stats = calcDayStats(day);
 
@@ -893,6 +1084,11 @@
           currentDate = e.target.value;
           renderAll();
         }
+      });
+
+      document.getElementById('btn-toggle-cleaning').addEventListener('click', () => {
+        cleaningOpen = !cleaningOpen;
+        renderCleaningCard();
       });
 
       document.getElementById('btn-toggle-editor').addEventListener('click', () => {
