@@ -250,43 +250,78 @@
   <main class="flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
     <!-- ==================== PAGE 1: 今天訂餐 ==================== -->
     <section id="view-today" class="space-y-4 animate-rise">
-      <!-- Weekly Indoor Cleaning Rotation Card (Compact & Expandable) -->
-      <div class="cad-panel rounded-2xl px-4 py-3 space-y-0">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200/90 text-sky-700 flex items-center justify-center shrink-0">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            </span>
-            <span id="cleaning-title" class="text-xs sm:text-sm font-extrabold text-slate-900">本週內掃</span>
-            <span id="cleaning-range-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono-num font-bold"></span>
-            <span id="cleaning-set-badge" class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-[11px] font-mono-num font-bold"></span>
-            <div id="cleaning-active-seats" class="flex items-center gap-1 flex-wrap"></div>
+      <!-- Unified Duty Student & Weekly Cleaning Rotation Card (Compact & Expandable) -->
+      <div class="cad-panel rounded-2xl px-4 py-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-2 min-w-0 flex-1">
+            <!-- Row 1: Daily Duty Student -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-7 h-7 rounded-lg bg-red-50 border border-red-200/90 text-[#d9232e] flex items-center justify-center shrink-0">
+                <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="duty-title" class="text-xs sm:text-sm font-extrabold text-slate-900">今日值日生</span>
+              <span id="duty-date-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono-num font-bold"></span>
+              <div id="duty-active-seats" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
+
+            <!-- Row 2: Weekly Indoor Cleaning -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200/90 text-sky-700 flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="cleaning-title" class="text-xs sm:text-sm font-extrabold text-slate-900">本週內掃</span>
+              <span id="cleaning-range-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono-num font-bold"></span>
+              <span id="cleaning-set-badge" class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-[11px] font-mono-num font-bold"></span>
+              <div id="cleaning-active-seats" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
           </div>
 
           <button
             type="button"
-            id="btn-toggle-cleaning"
-            class="btn-cad inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-300/70 text-slate-700 text-xs font-semibold shrink-0"
+            id="btn-toggle-roster"
+            class="btn-cad inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-300/70 text-slate-700 text-xs font-semibold shrink-0"
           >
             <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-sky-600"></i>
-            <span id="label-toggle-cleaning">輪值表</span>
+            <span id="label-toggle-roster">輪值表</span>
           </button>
         </div>
 
-        <!-- Expandable Rotation Schedule -->
-        <div id="cleaning-collapse" class="fluid-collapse">
+        <!-- Expandable Rotation Schedule Drawer -->
+        <div id="roster-collapse" class="fluid-collapse">
           <div>
             <div class="pt-3 mt-3 border-t border-slate-200/80 space-y-3">
-              <!-- 3 Fixed Sets -->
-              <div>
-                <p class="text-[11px] font-bold text-slate-500 mb-1.5">每週內掃編制（3 組循環，01/04 起從頭輪替）</p>
-                <div id="cleaning-sets-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+              <!-- Roster Sub-Tabs -->
+              <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-300/70 text-xs font-semibold">
+                <button type="button" data-roster-tab="duty" class="roster-tab-btn px-3 py-1 rounded-md bg-white text-slate-900 shadow-xs transition">
+                  每日值日生
+                </button>
+                <button type="button" data-roster-tab="cleaning" class="roster-tab-btn px-3 py-1 rounded-md text-slate-500 transition">
+                  每週內掃
+                </button>
               </div>
 
-              <!-- Upcoming 4-Week Schedule -->
-              <div>
-                <p class="text-[11px] font-bold text-slate-500 mb-1.5">近期每週排程</p>
-                <div id="cleaning-upcoming-list" class="space-y-1.5"></div>
+              <!-- Sub-Panel A: Daily Duty Student -->
+              <div id="roster-panel-duty" class="space-y-3">
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 mb-1.5">值日生編制（6 組循環｜跳過 #2、平日輪替、週末與國定假日跳過不計入循環）</p>
+                  <div id="duty-groups-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 mb-1.5">近期工作日值日排程</p>
+                  <div id="duty-upcoming-list" class="space-y-1.5"></div>
+                </div>
+              </div>
+
+              <!-- Sub-Panel B: Weekly Cleaning -->
+              <div id="roster-panel-cleaning" class="hidden space-y-3">
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 mb-1.5">每週內掃編制（3 組循環，01/04 起從頭輪替）</p>
+                  <div id="cleaning-sets-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 mb-1.5">近期每週排程</p>
+                  <div id="cleaning-upcoming-list" class="space-y-1.5"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -460,6 +495,43 @@
       const GAS_URL = 'https://script.google.com/macros/s/AKfycbwRzSttO3jgeXyGEv6WAGbNwNtmdj1tHwnMxrYBUku0hI8JJpgvnJvyLEUEpE36NDQ/exec';
       const STORAGE_KEY = 'drafting_cad_lunch_v3';
 
+      // ---------- Daily Duty Student Rotation Config (平日輪替、假日跳過、跳過2號) ----------
+      const DUTY_START_DATE = '2026-12-31'; // 2026/12/31 (週四) 起為第 1 組 (#1, #13)
+      const DUTY_GROUPS = [
+        { id: 1, label: '第 1 組', seats: ['1', '13'] },
+        { id: 2, label: '第 2 組', seats: ['3', '4'] },
+        { id: 3, label: '第 3 組', seats: ['5', '6'] },
+        { id: 4, label: '第 4 組', seats: ['7', '8'] },
+        { id: 5, label: '第 5 組', seats: ['9', '10'] },
+        { id: 6, label: '第 6 組', seats: ['11', '12'] }
+      ];
+      // 2027 年（民國 116 年）臺灣國定假日與補假（自動跳過，不計入值日生輪替循環）
+      const DUTY_HOLIDAYS = {
+        '2027-01-01': '元旦',
+        '2027-02-04': '小年夜',
+        '2027-02-05': '農曆除夕',
+        '2027-02-06': '春節初一',
+        '2027-02-07': '春節初二',
+        '2027-02-08': '春節初三',
+        '2027-02-09': '春節補假',
+        '2027-02-10': '春節補假',
+        '2027-02-28': '和平紀念日',
+        '2027-03-01': '和平紀念日補假',
+        '2027-04-02': '兒童節補假',
+        '2027-04-04': '兒童節',
+        '2027-04-05': '清明節',
+        '2027-04-30': '勞動節補假',
+        '2027-05-01': '勞動節',
+        '2027-06-09': '端午節',
+        '2027-09-15': '中秋節',
+        '2027-09-28': '教師節',
+        '2027-10-10': '國慶日',
+        '2027-10-11': '國慶日補假',
+        '2027-10-25': '臺灣光復節',
+        '2027-12-24': '行憲紀念日補假',
+        '2027-12-25': '行憲紀念日'
+      };
+
       // ---------- Weekly Indoor Cleaning Rotation Config ----------
       const CLEANING_START_DATE = '2027-01-04'; // 2027/01/04 (週一) 起從頭開始每週輪替
       const CLEANING_SETS = [
@@ -469,6 +541,9 @@
       ];
 
       // ---------- Date & Key Normalization (Prevents Google Sheets Timezone Date-Shift!) ----------
+      const DAY_MS = 86400000;
+      const WK_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+
       function getTodayStr() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -480,13 +555,103 @@
         return Date.UTC(p[0], p[1] - 1, p[2]);
       }
 
+      function utcToYMD(utcMs) {
+        const d = new Date(utcMs);
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      }
+
       function formatUTCShortMD(utcMs) {
         const d = new Date(utcMs);
         return `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
       }
 
+      function formatUTCMDWithWk(utcMs) {
+        const d = new Date(utcMs);
+        return `${formatUTCShortMD(utcMs)} (${WK_NAMES[d.getUTCDay()]})`;
+      }
+
+      function getHolidayReason(utcMs) {
+        const ymd = utcToYMD(utcMs);
+        if (DUTY_HOLIDAYS[ymd]) return `${DUTY_HOLIDAYS[ymd]}休假`;
+        const dow = new Date(utcMs).getUTCDay();
+        if (dow === 0 || dow === 6) return '週末休假';
+        return '';
+      }
+
+      function isWorkdayUTC(utcMs) {
+        return !getHolidayReason(utcMs);
+      }
+
+      function getDutyInfo(dateStr) {
+        const startUTC = parseYMDToUTC(DUTY_START_DATE);
+        const targetUTC = parseYMDToUTC(dateStr);
+
+        // Helper to build next N workdays starting from a UTC date & workday index
+        function buildUpcoming(fromUTC, startWorkIdx, count, highlightUTC) {
+          const list = [];
+          let cur = fromUTC;
+          let idx = startWorkIdx;
+          while (list.length < count) {
+            if (isWorkdayUTC(cur)) {
+              list.push({
+                ymd: utcToYMD(cur),
+                label: formatUTCMDWithWk(cur),
+                group: DUTY_GROUPS[idx % DUTY_GROUPS.length],
+                isCurrent: cur === highlightUTC
+              });
+              idx++;
+            }
+            cur += DAY_MS;
+          }
+          return list;
+        }
+
+        if (isNaN(targetUTC) || targetUTC < startUTC) {
+          return {
+            started: false,
+            isOff: false,
+            offReason: '',
+            dateBadge: '12/31 起開始',
+            activeGroup: DUTY_GROUPS[0],
+            nextWorkdayText: '',
+            upcoming: buildUpcoming(startUTC, 0, 6, -1)
+          };
+        }
+
+        // Count completed workdays strictly before targetUTC starting from DUTY_START_DATE
+        let completedWorkdays = 0;
+        for (let cur = startUTC; cur < targetUTC; cur += DAY_MS) {
+          if (isWorkdayUTC(cur)) completedWorkdays++;
+        }
+
+        const offReason = getHolidayReason(targetUTC);
+        if (offReason) {
+          const upcoming = buildUpcoming(targetUTC + DAY_MS, completedWorkdays, 6, -1);
+          const nextItem = upcoming[0];
+          return {
+            started: true,
+            isOff: true,
+            offReason,
+            dateBadge: `${formatUTCMDWithWk(targetUTC)}｜${offReason}`,
+            activeGroup: nextItem ? nextItem.group : DUTY_GROUPS[0],
+            nextWorkdayText: nextItem ? `下次 ${nextItem.label}` : '',
+            upcoming
+          };
+        }
+
+        const activeGroup = DUTY_GROUPS[completedWorkdays % DUTY_GROUPS.length];
+        return {
+          started: true,
+          isOff: false,
+          offReason: '',
+          dateBadge: formatUTCMDWithWk(targetUTC),
+          activeGroup,
+          nextWorkdayText: '',
+          upcoming: buildUpcoming(targetUTC, completedWorkdays, 6, targetUTC)
+        };
+      }
+
       function getCleaningInfo(dateStr) {
-        const DAY_MS = 86400000;
         const startUTC = parseYMDToUTC(CLEANING_START_DATE);
         const targetUTC = parseYMDToUTC(dateStr);
         const diffDays = Math.floor((targetUTC - startUTC) / DAY_MS);
@@ -577,7 +742,7 @@
         const p = String(dateStr || '').split('-');
         if (p.length !== 3) return dateStr;
         const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        const wk = ['日', '一', '二', '三', '四', '五', '六'][dt.getDay()] || '';
+        const wk = WK_NAMES[dt.getDay()] || '';
         return `${p[1]}/${p[2]} (週${wk})`;
       }
 
@@ -652,7 +817,8 @@
       let activeTab = 'today'; // 'today' | 'history'
       let listMode = 'seats';  // Default to 'seats' so submitted items & prices appear immediately and clearly!
       let editorOpen = false;
-      let cleaningOpen = false;
+      let rosterOpen = false;
+      let rosterTab = 'duty';  // 'duty' | 'cleaning'
       let isSyncing = false;
       let lastRenderedTotal = 0;
 
@@ -780,34 +946,118 @@
         document.getElementById('view-history').classList.toggle('hidden', activeTab !== 'history');
       }
 
-      function renderCleaningCard() {
-        const info = getCleaningInfo(currentDate);
+      function renderRosterCard() {
         const isToday = currentDate === getTodayStr();
+        const dutyInfo = getDutyInfo(currentDate);
+        const cleanInfo = getCleaningInfo(currentDate);
 
-        document.getElementById('cleaning-title').textContent = !info.started
+        // --- Row 1: Daily Duty Student ---
+        document.getElementById('duty-title').textContent = !dutyInfo.started
+          ? '值日生預告'
+          : (isToday ? '今日值日生' : '當日值日生');
+        document.getElementById('duty-date-badge').textContent = dutyInfo.dateBadge;
+
+        if (dutyInfo.isOff) {
+          document.getElementById('duty-active-seats').innerHTML = `
+            <span class="text-[11px] font-semibold text-slate-500">${esc(dutyInfo.nextWorkdayText)}：</span>
+            ${dutyInfo.activeGroup.seats
+              .map((s) => `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-mono-num font-bold text-xs">#${esc(s)}</span>`)
+              .join('')}
+          `;
+        } else {
+          document.getElementById('duty-active-seats').innerHTML = dutyInfo.activeGroup.seats
+            .map((s) => `<span class="px-2 py-0.5 rounded-md bg-[#d9232e] text-white font-mono-num font-bold text-xs">#${esc(s)}</span>`)
+            .join('');
+        }
+
+        // --- Row 2: Weekly Cleaning ---
+        document.getElementById('cleaning-title').textContent = !cleanInfo.started
           ? '內掃輪替預告'
           : (isToday ? '本週內掃' : '當週內掃');
-        document.getElementById('cleaning-range-badge').textContent = info.rangeText;
-        document.getElementById('cleaning-set-badge').textContent = info.activeSet.label;
-
-        document.getElementById('cleaning-active-seats').innerHTML = info.activeSet.seats
-          .map(
-            (s) =>
-              `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono-num font-bold text-xs">#${esc(s)}</span>`
-          )
+        document.getElementById('cleaning-range-badge').textContent = cleanInfo.rangeText;
+        document.getElementById('cleaning-set-badge').textContent = cleanInfo.activeSet.label;
+        document.getElementById('cleaning-active-seats').innerHTML = cleanInfo.activeSet.seats
+          .map((s) => `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono-num font-bold text-xs">#${esc(s)}</span>`)
           .join('');
 
-        document.getElementById('cleaning-collapse').classList.toggle('open', cleaningOpen);
-        document.getElementById('label-toggle-cleaning').textContent = cleaningOpen ? '收起' : '輪值表';
+        // --- Drawer state & Sub-Tabs ---
+        document.getElementById('roster-collapse').classList.toggle('open', rosterOpen);
+        document.getElementById('label-toggle-roster').textContent = rosterOpen ? '收起' : '輪值表';
 
-        // 3 Fixed Sets Grid
+        document.querySelectorAll('.roster-tab-btn').forEach((btn) => {
+          const act = btn.getAttribute('data-roster-tab') === rosterTab;
+          btn.classList.toggle('bg-white', act);
+          btn.classList.toggle('text-slate-900', act);
+          btn.classList.toggle('shadow-xs', act);
+          btn.classList.toggle('text-slate-500', !act);
+        });
+        document.getElementById('roster-panel-duty').classList.toggle('hidden', rosterTab !== 'duty');
+        document.getElementById('roster-panel-cleaning').classList.toggle('hidden', rosterTab !== 'cleaning');
+
+        // --- Sub-Panel A: Duty 6 Fixed Groups ---
+        document.getElementById('duty-groups-grid').innerHTML = DUTY_GROUPS.map((grp) => {
+          const isActive = grp.id === dutyInfo.activeGroup.id;
+          const cardCls = isActive
+            ? 'bg-red-50/75 border-red-300/90 shadow-xs'
+            : 'bg-slate-50/70 border-slate-200/80';
+          const tagText = !dutyInfo.started ? '首日' : (dutyInfo.isOff ? '下次' : '當日');
+          const tagHtml = isActive
+            ? `<span class="px-1.5 py-0.5 rounded bg-[#d9232e] text-white text-[10px] font-bold">${tagText}</span>`
+            : '';
+          return `
+            <div class="rounded-xl border p-2 space-y-1 ${cardCls}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-xs ${isActive ? 'text-[#d9232e]' : 'text-slate-700'}">${esc(grp.label)}</span>
+                ${tagHtml}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                ${grp.seats
+                  .map(
+                    (s) =>
+                      `<span class="px-2 py-0.5 rounded-md font-mono-num font-bold text-xs ${
+                        isActive ? 'bg-[#d9232e] text-white' : 'bg-white border border-slate-200 text-slate-700'
+                      }">#${esc(s)}</span>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // --- Sub-Panel A: Upcoming 6 Workdays ---
+        document.getElementById('duty-upcoming-list').innerHTML = dutyInfo.upcoming
+          .map((item, idx) => {
+            const rowCls = item.isCurrent
+              ? 'bg-red-50/70 border-red-300/90'
+              : 'bg-white/80 border-slate-200/80';
+            const badge = item.isCurrent
+              ? `<span class="px-1.5 py-0.5 rounded bg-[#d9232e] text-white text-[10px] font-bold">${isToday ? '今日' : '當日'}</span>`
+              : (dutyInfo.isOff && idx === 0)
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">下次</span>'
+              : '';
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${rowCls}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono-num font-bold text-slate-700 shrink-0">${esc(item.label)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-bold text-[11px] text-slate-600 shrink-0">${esc(item.group.label)}</span>
+                  ${badge}
+                </div>
+                <div class="font-mono-num font-bold text-slate-800 shrink-0">
+                  ${item.group.seats.map((s) => `#${esc(s)}`).join(' ')}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // --- Sub-Panel B: Cleaning 3 Fixed Sets ---
         document.getElementById('cleaning-sets-grid').innerHTML = CLEANING_SETS.map((set) => {
-          const isActive = set.id === info.activeSet.id;
+          const isActive = set.id === cleanInfo.activeSet.id;
           const cardCls = isActive
             ? 'bg-sky-50/80 border-sky-400/90 shadow-xs'
             : 'bg-slate-50/70 border-slate-200/80';
           const tagHtml = isActive
-            ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">${info.started ? '當週值日' : '首週輪值'}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">${cleanInfo.started ? '當週值日' : '首週輪值'}</span>`
             : '';
           return `
             <div class="rounded-xl border p-2.5 space-y-1.5 ${cardCls}">
@@ -829,8 +1079,8 @@
           `;
         }).join('');
 
-        // Upcoming 4 Weeks List
-        document.getElementById('cleaning-upcoming-list').innerHTML = info.upcoming
+        // --- Sub-Panel B: Cleaning Upcoming 4 Weeks ---
+        document.getElementById('cleaning-upcoming-list').innerHTML = cleanInfo.upcoming
           .map((item) => {
             const rowCls = item.isCurrent
               ? 'bg-sky-50/70 border-sky-300/90'
@@ -857,7 +1107,7 @@
       }
 
       function renderTodayView() {
-        renderCleaningCard();
+        renderRosterCard();
 
         const day = getDay();
         const stats = calcDayStats(day);
@@ -1086,9 +1336,16 @@
         }
       });
 
-      document.getElementById('btn-toggle-cleaning').addEventListener('click', () => {
-        cleaningOpen = !cleaningOpen;
-        renderCleaningCard();
+      document.getElementById('btn-toggle-roster').addEventListener('click', () => {
+        rosterOpen = !rosterOpen;
+        renderRosterCard();
+      });
+
+      document.querySelectorAll('.roster-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rosterTab = btn.getAttribute('data-roster-tab');
+          renderRosterCard();
+        });
       });
 
       document.getElementById('btn-toggle-editor').addEventListener('click', () => {
